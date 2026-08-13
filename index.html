@@ -1,0 +1,913 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Semana 1 · Introducción a la IA — Fundamentos de IA y Big Data en la Comunicación</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@200;300;500&family=Roboto:wght@100;300;400&display=swap">
+<style>
+:root{
+  --bg:#f2ede7;
+  --text:#161616;
+  --text-emp:#333;
+  --text-mute:#535353;
+  --text-faint:#b1b1b1;
+  --line:#e5e5e5;
+  --inverse:#ffffff;
+  --ease-quiet:cubic-bezier(.22,1,.36,1);
+  --ease-precise:cubic-bezier(.4,0,.2,1);
+  --ease-emphasis:cubic-bezier(.16,1,.3,1);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg);
+  color:var(--text);
+  font-family:'Roboto',sans-serif;
+  font-weight:300;
+  font-size:16px;
+  line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+  cursor:none;
+}
+@media (pointer:coarse){body{cursor:auto}}
+img{max-width:100%;display:block}
+a{color:inherit;text-decoration:none}
+
+/* ====== Noise overlay ====== */
+.noise-overlay{
+  position:fixed;inset:0;pointer-events:none;z-index:9999;
+  opacity:.035;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence baseFrequency='0.9' numOctaves='2'/></filter><rect width='100%25' height='100%25' filter='url(%23n)' opacity='0.6'/></svg>");
+  animation:noise 20s linear infinite;
+}
+@keyframes noise{
+  0%,100%{transform:translate(0,0)}
+  20%{transform:translate(-10%,5%)}
+  50%{transform:translate(-5%,-8%)}
+  80%{transform:translate(-15%,0)}
+}
+
+/* ====== Typography ====== */
+h1,h2,h3,h4{
+  font-family:'Oswald',sans-serif;
+  font-weight:300;
+  line-height:1.05;
+  letter-spacing:-.01em;
+}
+.eyebrow{
+  font-family:'Roboto',sans-serif;
+  font-weight:400;
+  font-size:11px;
+  letter-spacing:.25em;
+  text-transform:uppercase;
+  color:var(--text-mute);
+}
+
+/* ====== Layout ====== */
+.container{max-width:1400px;margin:0 auto;padding:0 2rem}
+.container-narrow{max-width:860px;margin:0 auto;padding:0 2rem}
+section{padding:8rem 0;position:relative}
+@media (max-width:768px){
+  section{padding:5rem 0}
+  .container,.container-narrow{padding:0 1.5rem}
+}
+
+/* ====== Cursor ====== */
+.cursor-dot,.cursor-ring{
+  position:fixed;top:0;left:0;pointer-events:none;z-index:10000;
+  opacity:0;transition:opacity .2s ease-out;will-change:transform;
+}
+.cursor-dot{width:6px;height:6px;background:var(--text);border-radius:50%}
+.cursor-ring{
+  width:32px;height:32px;border:1px solid var(--text);border-radius:50%;
+  transition:opacity .2s ease-out,width .3s ease-out,height .3s ease-out;
+}
+.cursor-dot.is-visible,.cursor-ring.is-visible{opacity:1}
+@media (pointer:coarse){.cursor-dot,.cursor-ring{display:none}}
+
+/* ====== Section header ====== */
+.section-label-row{
+  display:flex;justify-content:space-between;align-items:baseline;
+  border-bottom:1px solid var(--line);
+  padding-bottom:1.5rem;margin-bottom:4rem;
+}
+.section-label-row .sl-num{
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:.85rem;
+  color:var(--text-faint);letter-spacing:.15em;
+}
+.section-header{margin-bottom:5rem;max-width:900px}
+.section-header .eyebrow{margin-bottom:1.5rem;display:block}
+.section-header h2{
+  font-size:clamp(2.2rem,5vw,4rem);font-weight:200;margin-bottom:1.5rem;
+}
+.section-header .lead{
+  font-size:1.05rem;color:var(--text-mute);max-width:700px;line-height:1.7;
+}
+
+/* ====== Watermark ====== */
+.watermark{
+  position:absolute;
+  font-family:'Oswald',sans-serif;font-weight:200;
+  font-size:20vw;color:var(--text);opacity:.04;
+  pointer-events:none;line-height:1;letter-spacing:-.03em;user-select:none;
+}
+
+/* ====== HERO ====== */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;justify-content:center;
+  padding:6rem 0 4rem;position:relative;
+}
+.hero .eyebrow{margin-bottom:3rem}
+.hero h1{
+  font-size:clamp(3rem,9vw,8.5rem);font-weight:200;margin-bottom:2.5rem;
+}
+.hero h1 .italic{font-style:italic;font-weight:300}
+.hero .hook{
+  font-family:'Oswald',sans-serif;font-weight:300;
+  font-size:clamp(1.5rem,3vw,2.4rem);color:var(--text-mute);margin-top:1.5rem;
+}
+.hero .meta{display:flex;gap:3rem;margin-top:5rem;flex-wrap:wrap}
+.hero .meta-item{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--text-mute);
+}
+.hero .meta-item span{
+  display:block;font-size:14px;letter-spacing:0;text-transform:none;
+  color:var(--text);margin-top:.5rem;
+  font-family:'Oswald',sans-serif;font-weight:300;
+}
+.line-mask{overflow:hidden}
+.line{transform:translateY(110%);transition:transform 1.1s var(--ease-quiet)}
+[data-line2]{transition-delay:.13s}
+
+/* ====== Definition ====== */
+.definition .def-text{
+  font-family:'Oswald',sans-serif;font-weight:200;
+  font-size:clamp(1.5rem,3vw,2.6rem);line-height:1.3;max-width:1000px;color:var(--text);
+}
+.definition .def-text em{font-style:italic;color:var(--text-mute)}
+
+/* ====== Timeline ====== */
+.timeline{position:relative;padding-left:2rem}
+.timeline::before{
+  content:'';position:absolute;left:0;top:0;bottom:0;width:1px;background:var(--line);
+}
+.timeline-item{
+  position:relative;padding:2rem 0 2rem 3rem;border-bottom:1px solid var(--line);
+  transition:padding-left .4s var(--ease-quiet);
+}
+.timeline-item:last-child{border-bottom:none}
+.timeline-item::before{
+  content:'';position:absolute;left:-4px;top:2.5rem;
+  width:9px;height:9px;border:1px solid var(--text);background:var(--bg);border-radius:50%;
+  transition:background .4s var(--ease-quiet);
+}
+.timeline-item:hover::before{background:var(--text)}
+.timeline-year{
+  font-family:'Oswald',sans-serif;font-weight:300;font-size:1.1rem;
+  color:var(--text-mute);letter-spacing:.05em;margin-bottom:.5rem;
+}
+.timeline-title{
+  font-family:'Oswald',sans-serif;font-weight:300;font-size:1.6rem;margin-bottom:.75rem;
+}
+.timeline-desc{color:var(--text-mute);max-width:600px;font-size:.95rem}
+
+/* ====== Compare cards ====== */
+.compare-grid{
+  display:grid;grid-template-columns:repeat(4,1fr);
+  gap:1px;background:var(--line);border:1px solid var(--line);
+}
+@media (max-width:900px){.compare-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:500px){.compare-grid{grid-template-columns:1fr}}
+.compare-card{
+  background:var(--bg);padding:2.5rem 2rem;position:relative;
+  transition:background .4s var(--ease-quiet);min-height:280px;
+}
+.compare-card:hover{background:var(--inverse)}
+.compare-card .num{
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:.9rem;
+  color:var(--text-faint);margin-bottom:2rem;letter-spacing:.1em;
+}
+.compare-card h3{font-size:1.4rem;font-weight:300;margin-bottom:1rem}
+.compare-card p{font-size:.9rem;color:var(--text-mute);line-height:1.6}
+
+/* ====== Applications grid ====== */
+.apps-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:1px;background:var(--line);border:1px solid var(--line);
+}
+@media (max-width:800px){.apps-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:500px){.apps-grid{grid-template-columns:1fr}}
+.app-item{
+  background:var(--bg);padding:2.5rem 2rem;position:relative;
+  transition:background .4s var(--ease-quiet);
+  display:flex;flex-direction:column;gap:1.25rem;min-height:230px;
+}
+.app-item:hover{background:var(--inverse)}
+.app-item .icon{width:36px;height:36px;color:var(--text)}
+.app-item .icon svg{width:100%;height:100%;stroke:currentColor;stroke-width:1.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.app-item h4{font-size:1.15rem;font-weight:300;letter-spacing:0}
+.app-item p{font-size:.85rem;color:var(--text-mute);line-height:1.5}
+.app-item .app-num{
+  position:absolute;top:1.25rem;right:1.5rem;
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:.75rem;
+  color:var(--text-faint);letter-spacing:.1em;
+}
+
+/* ====== Categories ====== */
+.cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1.5rem}
+@media (max-width:1000px){.cat-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.cat-grid{grid-template-columns:1fr}}
+.cat-card{
+  background:transparent;border:1px solid var(--line);padding:2rem 1.75rem;
+  position:relative;transition:border-color .4s var(--ease-quiet),background .4s var(--ease-quiet);
+}
+.cat-card::before{
+  content:'';position:absolute;left:0;top:0;width:2px;height:0;
+  background:var(--text);transition:height 600ms var(--ease-quiet);
+}
+.cat-card:hover::before{height:100%}
+.cat-card:hover{border-color:var(--text)}
+.cat-card .cat-num{
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:.85rem;
+  color:var(--text-faint);letter-spacing:.1em;margin-bottom:1.5rem;
+}
+.cat-card h3{font-size:1.35rem;font-weight:300;margin-bottom:1rem;line-height:1.15}
+.cat-card .cat-task{font-size:.85rem;color:var(--text-mute);margin-bottom:1.25rem;line-height:1.55}
+.cat-card .cat-example{
+  font-size:.8rem;color:var(--text-faint);border-top:1px solid var(--line);
+  padding-top:1rem;font-style:italic;line-height:1.55;
+}
+.cat-card .cat-example strong{
+  display:block;font-style:normal;color:var(--text-mute);
+  font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.4rem;
+}
+
+/* ====== Analytics ====== */
+.analytics-wrap{display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:start}
+@media (max-width:800px){.analytics-wrap{grid-template-columns:1fr;gap:3rem}}
+.metrics-list .metric{
+  display:grid;grid-template-columns:1fr 1.2fr;gap:1.5rem;
+  padding:1.5rem 0;border-bottom:1px solid var(--line);position:relative;align-items:baseline;
+}
+.metrics-list .metric::before{
+  content:'';position:absolute;left:0;top:0;width:2px;height:0;
+  background:var(--text);transition:height 600ms var(--ease-quiet);
+}
+.metrics-list .metric:hover::before{height:100%}
+.metrics-list .metric-name{
+  font-family:'Oswald',sans-serif;font-weight:300;font-size:1.2rem;
+  transition:transform .4s var(--ease-quiet);padding-left:1rem;
+}
+.metrics-list .metric:hover .metric-name{transform:translateX(6px)}
+.metrics-list .metric-desc{font-size:.85rem;color:var(--text-mute)}
+.privacy-note{
+  background:var(--inverse);border-left:2px solid var(--text);padding:2rem;margin-top:2.5rem;
+}
+.privacy-note .pn-label{
+  font-size:11px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-mute);margin-bottom:1rem;display:block;
+}
+.privacy-note p{font-size:.95rem;color:var(--text-emp);line-height:1.6}
+
+/* ====== Risks ====== */
+.risks-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.5rem}
+@media (max-width:900px){.risks-grid{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:600px){.risks-grid{grid-template-columns:1fr}}
+.risk-card{
+  border:1px solid var(--line);padding:2rem;position:relative;
+  background:transparent;transition:border-color .4s var(--ease-quiet);
+}
+.risk-card:hover{border-color:var(--text)}
+.risk-card .risk-icon{
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:1.3rem;
+  color:var(--text);width:34px;height:34px;border:1px solid var(--text);
+  display:flex;align-items:center;justify-content:center;margin-bottom:1.5rem;
+}
+.risk-card h3{font-size:1.2rem;font-weight:300;margin-bottom:.75rem}
+.risk-card .risk-desc{font-size:.85rem;color:var(--text-mute);line-height:1.55}
+.risk-card .risk-rec{
+  font-size:.85rem;color:var(--text-emp);line-height:1.55;
+  border-top:1px solid var(--line);padding-top:1rem;margin-top:1.25rem;
+}
+.risk-card .risk-rec strong{
+  display:block;color:var(--text);font-weight:400;
+  font-size:.7rem;letter-spacing:.15em;text-transform:uppercase;margin-bottom:.35rem;
+}
+
+/* ====== Accessibility ====== */
+.access-grid{display:grid;grid-template-columns:1fr 1.4fr;gap:5rem;align-items:start}
+@media (max-width:800px){.access-grid{grid-template-columns:1fr;gap:2.5rem}}
+.access-list .access-item{padding:1.75rem 0;border-bottom:1px solid var(--line);position:relative}
+.access-list .access-item:first-child{padding-top:0}
+.access-list .access-item:last-child{border-bottom:none}
+.access-list .access-item h4{font-size:1.2rem;font-weight:300;margin-bottom:.6rem}
+.access-list .access-item p{font-size:.92rem;color:var(--text-mute);line-height:1.65}
+
+/* ====== UNESCO ====== */
+.unesco-list .unesco-item{
+  display:grid;grid-template-columns:100px 1fr;gap:2.5rem;
+  padding:2.25rem 0;border-bottom:1px solid var(--line);align-items:baseline;
+}
+.unesco-list .unesco-item:last-child{border-bottom:none}
+.unesco-num{
+  font-family:'Oswald',sans-serif;font-weight:200;font-size:2.8rem;
+  color:var(--text-faint);line-height:1;
+}
+.unesco-content h4{font-size:1.35rem;font-weight:300;margin-bottom:.6rem}
+.unesco-content p{color:var(--text-mute);font-size:.95rem;line-height:1.65}
+
+/* ====== Reflection ====== */
+.reflection{text-align:center;padding:10rem 0;position:relative}
+.reflection .eyebrow{margin-bottom:2rem;display:block}
+.reflection blockquote{
+  font-family:'Oswald',sans-serif;font-weight:200;
+  font-size:clamp(1.8rem,4vw,3.2rem);line-height:1.25;
+  max-width:1000px;margin:0 auto;color:var(--text);
+}
+.reflection blockquote .italic{font-style:italic;color:var(--text-mute)}
+.reflection .signature{
+  margin-top:3rem;font-size:11px;letter-spacing:.2em;
+  text-transform:uppercase;color:var(--text-mute);
+}
+
+/* ====== Footer ====== */
+footer{
+  border-top:1px solid var(--line);padding:3rem 0;text-align:center;
+  background:var(--bg);position:relative;
+}
+footer .footer-name{
+  font-family:'Oswald',sans-serif;font-weight:300;font-size:1rem;
+  letter-spacing:.2em;text-transform:uppercase;color:var(--text);
+}
+footer .footer-meta{
+  font-size:10px;letter-spacing:.2em;text-transform:uppercase;
+  color:var(--text-faint);margin-top:.75rem;
+}
+
+/* ====== Fade up ====== */
+.fade-up{
+  opacity:0;transform:translateY(40px);
+  transition:opacity 1200ms var(--ease-quiet),transform 1200ms var(--ease-quiet);
+  will-change:transform,opacity;
+}
+.fade-up.is-in{opacity:1;transform:none}
+.fade-up.delay-1{transition-delay:.1s}
+.fade-up.delay-2{transition-delay:.2s}
+.fade-up.delay-3{transition-delay:.3s}
+
+/* ====== Reduced motion ====== */
+@media (prefers-reduced-motion:reduce){
+  .fade-up{opacity:1;transform:none;transition:none}
+  .line{transform:translateY(0);transition:none}
+  .noise-overlay{display:none}
+  *{animation:none!important}
+}
+</style>
+</head>
+<body>
+
+<div class="noise-overlay"></div>
+<div class="cursor-dot"></div>
+<div class="cursor-ring"></div>
+
+<!-- ============ HERO ============ -->
+<section class="hero">
+  <div class="container">
+    <div class="eyebrow">Semana 01 · Fundamentos de IA y Big Data en la Comunicación</div>
+    <h1>
+      <div class="line-mask"><div class="line" data-line1>Introducción</div></div>
+      <div class="line-mask"><div class="line" data-line2><span class="italic">a la IA</span></div></div>
+    </h1>
+    <div class="hook fade-up">¿Humano, IA o ambos?</div>
+    <div class="meta fade-up delay-1">
+      <div class="meta-item">Módulo<span>01 / 12</span></div>
+      <div class="meta-item">Duración<span>6 horas</span></div>
+      <div class="meta-item">Formato<span>Lectura + Práctica</span></div>
+      <div class="meta-item">Nivel<span>Inicial</span></div>
+    </div>
+  </div>
+  <div class="watermark" style="bottom:-3vw;right:-1vw;">01</div>
+</section>
+
+<!-- ============ DEFINITION ============ -->
+<section class="definition">
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 01 — Definición</span>
+      <span class="sl-num">01 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>¿Qué es la inteligencia artificial?</h2>
+    </div>
+    <p class="def-text fade-up">
+      Sistemas capaces de realizar tareas asociadas con <em>reconocimiento de patrones</em>, <em>predicción</em>, <em>generación de contenido</em> o <em>toma de decisiones asistida</em>.
+    </p>
+  </div>
+</section>
+
+<!-- ============ TIMELINE ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 02 — Historia</span>
+      <span class="sl-num">02 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Evolución histórica de la IA</h2>
+      <p class="lead">Siete décadas de investigación, inviernos y renacimientos. Cada hito amplió lo que las máquinas podían hacer — y lo que esperábamos de ellas.</p>
+    </div>
+    <div class="timeline">
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">Años 50</div>
+        <h3 class="timeline-title">Surgimiento del campo</h3>
+        <p class="timeline-desc">Turing, McCarthy y la conferencia de Dartmouth definen a la IA como disciplina. Se fijan las preguntas que aún hoy guían la investigación: ¿puede una máquina pensar?</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">Años 70 — 80</div>
+        <h3 class="timeline-title">Desarrollo de los sistemas expertos</h3>
+        <p class="timeline-desc">Reglas codificadas a mano emulan el razonamiento de especialistas en dominios acotados: diagnóstico médico, geología prospectiva, crédito bancario.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">Años 90 — 2000</div>
+        <h3 class="timeline-title">Expansión del aprendizaje automático</h3>
+        <p class="timeline-desc">El enfoque cambia: en lugar de programar reglas, se entrenan modelos estadísticos. Las máquinas aprenden patrones desde los datos y generalizan a casos nuevos.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">Años 2010</div>
+        <h3 class="timeline-title">Disponibilidad de grandes volúmenes de datos</h3>
+        <p class="timeline-desc">Big Data, GPU y redes neuronales profundas convergen. El aprendizaje profundo impulsa visión, voz y traducción a niveles antes inalcanzables.</p>
+      </div>
+      <div class="timeline-item fade-up">
+        <div class="timeline-year">2020 — Actualidad</div>
+        <h3 class="timeline-title">Auge de la IA generativa</h3>
+        <p class="timeline-desc">Modelos de lenguaje y de imagen producen texto, código, audio y video. La IA pasa de analizar lo existente a crear contenido nuevo bajo instrucción humana.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ NOT ALL IS AI ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 03 — Distinciones</span>
+      <span class="sl-num">03 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>No todo es IA</h2>
+      <p class="lead">La palabra "IA" se usa hoy para casi cualquier cosa que parezca inteligente. Cuatro categorías para llamar a cada cosa por su nombre.</p>
+    </div>
+    <div class="compare-grid fade-up">
+      <div class="compare-card">
+        <div class="num">01</div>
+        <h3>IA</h3>
+        <p>Término paraguas: sistemas que reconocen patrones, predicen, generan o asisten en decisiones. Abarca al resto cuando aprenden de los datos.</p>
+      </div>
+      <div class="compare-card">
+        <div class="num">02</div>
+        <h3>Automatización</h3>
+        <p>Reglas fijas escritas por humanos. Ejecuta lo programado, sin aprender. Eficiente, pero no es IA: no mejora con la experiencia.</p>
+      </div>
+      <div class="compare-card">
+        <div class="num">03</div>
+        <h3>Machine Learning</h3>
+        <p>Aprende patrones desde los datos en lugar de seguir reglas explícitas. Sus predicciones mejoran a medida que se entrena con más ejemplos.</p>
+      </div>
+      <div class="compare-card">
+        <div class="num">04</div>
+        <h3>IA Generativa</h3>
+        <p>Crea contenido nuevo —texto, imagen, audio, video— a partir de modelos entrenados sobre grandes corpus. No solo clasifica: produce.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ APPLICATIONS ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 04 — Aplicaciones</span>
+      <span class="sl-num">04 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Aplicaciones de la IA en comunicación y diseño</h2>
+      <p class="lead">Nueve usos cotidianos. No son promesas futuras: ya están en redacciones, agencias y equipos de marketing, transformando la cadena de producción.</p>
+    </div>
+    <div class="apps-grid fade-up">
+      <div class="app-item">
+        <span class="app-num">01</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><rect x="4" y="6" width="28" height="24"/><circle cx="12" cy="14" r="2"/><path d="M4 24 L14 16 L22 22 L28 18 L32 22"/></svg></div>
+        <h4>Generación y edición de imágenes</h4>
+        <p>Creación de piezas visuales, variantes de campaña y retoque rápido sin partir de un archivo de cámara.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">02</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><path d="M8 6 L28 6 L28 30 L8 30 Z"/><line x1="12" y1="13" x2="24" y2="13"/><line x1="12" y1="18" x2="24" y2="18"/><line x1="12" y1="23" x2="20" y2="23"/></svg></div>
+        <h4>Redacción de textos</h4>
+        <p>Borradores de artículos, posts, guiones y newsletters a partir de un brief, listos para editar.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">03</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><line x1="6" y1="30" x2="30" y2="30"/><rect x="9" y="20" width="4" height="10"/><rect x="17" y="14" width="4" height="16"/><rect x="25" y="22" width="4" height="8"/></svg></div>
+        <h4>Análisis de datos</h4>
+        <p>Lectura de métricas, segmentación de audiencias y detección de patrones en grandes volúmenes de información.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">04</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><path d="M14 4 L28 4 L28 14 L20 22 L14 16 Z"/><line x1="6" y1="14" x2="14" y2="14"/><line x1="6" y1="22" x2="16" y2="22"/></svg></div>
+        <h4>Clasificación de contenidos</h4>
+        <p>Etiquetado automático por tema, tono o sentimiento para organizar archivos y alimentar recomendaciones.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">05</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><circle cx="18" cy="18" r="14"/><circle cx="18" cy="18" r="8"/><circle cx="18" cy="18" r="2" fill="currentColor" stroke="none"/></svg></div>
+        <h4>Personalización de campañas</h4>
+        <p>Mensajes y creatividades adaptados a segmentos finos, con variantes de copy, imagen y oferta.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">06</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><rect x="14" y="6" width="8" height="16" rx="4"/><path d="M10 18 Q10 26 18 26 Q26 26 26 18"/><line x1="18" y1="26" x2="18" y2="32"/></svg></div>
+        <h4>Transcripción</h4>
+        <p>Conversión de audio y video a texto para entrevistas, clases, podcasts y reuniones, en minutos.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">07</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><path d="M6 14 L6 22 L12 22 L20 28 L20 8 L12 14 Z"/><path d="M24 14 Q28 18 24 22"/><path d="M27 11 Q33 18 27 25"/></svg></div>
+        <h4>Síntesis de voz</h4>
+        <p>Voces naturales para audiolibros, locuciones, asistentes y versiones localizadas sin grabar de nuevo.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">08</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><path d="M6 10 Q6 8 8 8 L28 8 Q30 8 30 10 L30 22 Q30 24 28 24 L16 24 L10 30 L10 24 L8 24 Q6 24 6 22 Z"/></svg></div>
+        <h4>Atención automatizada</h4>
+        <p>Chatbots y asistentes que responden consultas frecuentes, escalando a humanas solo lo complejo.</p>
+      </div>
+      <div class="app-item">
+        <span class="app-num">09</span>
+        <div class="icon"><svg viewBox="0 0 36 36"><circle cx="13" cy="12" r="4"/><circle cx="25" cy="14" r="3"/><path d="M5 28 Q5 20 13 20 Q21 20 21 28"/><path d="M22 26 Q22 21 27 21 Q32 21 32 26"/></svg></div>
+        <h4>Análisis de audiencias</h4>
+        <p>Perfiles, intereses y comportamientos agregados para entender a quién se habla y qué resuena.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ CATEGORIES ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 05 — Categorías de herramientas</span>
+      <span class="sl-num">05 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Categorías de herramientas de IA</h2>
+      <p class="lead">Ocho familias de herramientas que cubren la cadena de producción en comunicación y diseño. Cada tarjeta indica la tarea que apoyan y un ejemplo de uso profesional.</p>
+    </div>
+    <div class="cat-grid">
+      <div class="cat-card fade-up">
+        <div class="cat-num">01 / 08</div>
+        <h3>Generación de contenido de texto</h3>
+        <p class="cat-task">Apoya la redacción de borradores, variantes de copy, guiones y resúmenes a partir de un brief.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Redactar diez variantes de asunto de email para una campaña y testear la de mayor apertura.</p>
+      </div>
+      <div class="cat-card fade-up delay-1">
+        <div class="cat-num">02 / 08</div>
+        <h3>Generación de imagen</h3>
+        <p class="cat-task">Produce piezas visuales, mockups y moodboards desde una descripción textual.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Generar tres propuestas de key visual para un cliente antes de la fase de producción final.</p>
+      </div>
+      <div class="cat-card fade-up delay-2">
+        <div class="cat-num">03 / 08</div>
+        <h3>Generación de audio</h3>
+        <p class="cat-task">Crea locuciones, música y efectos sonoros para piezas multimedia y pódcast.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Versionar un spot radial en tres idiomas con la misma voz sintetizada del locutor original.</p>
+      </div>
+      <div class="cat-card fade-up delay-3">
+        <div class="cat-num">04 / 08</div>
+        <h3>Generación de video</h3>
+        <p class="cat-task">Edita, anima y produce clips cortos a partir de guion, imágenes o referencias.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Producir un reel de diez segundos para redes con movimiento a partir de un key visual estático.</p>
+      </div>
+      <div class="cat-card fade-up">
+        <div class="cat-num">05 / 08</div>
+        <h3>Asistentes conversacionales</h3>
+        <p class="cat-task">Responde consultas, guía flujos y escala a humanas en atención al cliente y soporte.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Atender el 70% de consultas frecuentes de una marca y derivar solo el 30% restante a un equipo humano.</p>
+      </div>
+      <div class="cat-card fade-up delay-1">
+        <div class="cat-num">06 / 08</div>
+        <h3>Analítica de datos</h3>
+        <p class="cat-task">Procesa métricas, detecta patrones y genera informes a partir de grandes volúmenes.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Clasificar comentarios por sentimiento para detectar temprano una crisis de reputación.</p>
+      </div>
+      <div class="cat-card fade-up delay-2">
+        <div class="cat-num">07 / 08</div>
+        <h3>Automatización</h3>
+        <p class="cat-task">Encadena tareas repetitivas —publicación, etiquetado, distribución— sin intervención manual.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Programar y publicar una pieza en cinco canales a la hora óptima de cada audiencia.</p>
+      </div>
+      <div class="cat-card fade-up delay-3">
+        <div class="cat-num">08 / 08</div>
+        <h3>Accesibilidad</h3>
+        <p class="cat-task">Genera subtítulos, descripciones, transcripciones y versiones alternativas del contenido.</p>
+        <p class="cat-example"><strong>Ejemplo profesional</strong>Subtitular y describir audio de un curso para que sea accesible a personas con discapacidad auditiva.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ANALYTICS ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 06 — Analítica y audiencias</span>
+      <span class="sl-num">06 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Analítica de datos y seguimiento de audiencias</h2>
+      <p class="lead">La IA convierte registros de interacción en señales accionables. Lo que se mide —y cómo se mide— define qué decisiones se toman después.</p>
+    </div>
+    <div class="analytics-wrap">
+      <div class="fade-up">
+        <div class="metrics-list">
+          <div class="metric">
+            <div class="metric-name">Intentos</div>
+            <div class="metric-desc">Cuántas veces un usuario inicia una acción: abrir, consultar, iniciar un formulario.</div>
+          </div>
+          <div class="metric">
+            <div class="metric-name">Tiempos de resolución</div>
+            <div class="metric-desc">Cuánto tarda una consulta en resolverse —por bot, por humana, o combinado—.</div>
+          </div>
+          <div class="metric">
+            <div class="metric-name">Interacciones</div>
+            <div class="metric-desc">Clicks, respuestas, desplazamientos, replays: cada gesto cuenta como una señal.</div>
+          </div>
+          <div class="metric">
+            <div class="metric-name">Alcance</div>
+            <div class="metric-desc">Personas únicas expuestas a una campaña, segmentadas por canal, región y dispositivo.</div>
+          </div>
+        </div>
+      </div>
+      <div class="fade-up delay-1">
+        <p style="font-size:1rem;color:var(--text-emp);line-height:1.7;margin-bottom:1.5rem;">
+          Estos indicadores alimentan la optimización de campañas: qué copy convierte, qué canal fatiga, qué audiencia se cansa, qué momento del día rinde. La IA detecta el patrón; el equipo humano decide qué hacer con él.
+        </p>
+        <div class="privacy-note">
+          <span class="pn-label">Nota sobre privacidad</span>
+          <p>Todo dato personal debe anonimizarse o seudonimizarse antes de cualquier análisis. La agregación mínima, el consentimiento explícito y el derecho al olvido no son opciones: son la condición de entrada para usar IA con audiencias reales.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ RISKS ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 07 — Ética aplicada</span>
+      <span class="sl-num">07 / 07</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Riesgos éticos del uso de IA</h2>
+      <p class="lead">Seis frentes abiertos. Cada riesgo viene con una recomendación concreta: no es una lista de alarmas, sino un protocolo de uso responsable.</p>
+    </div>
+    <div class="risks-grid">
+      <div class="risk-card fade-up">
+        <div class="risk-icon">!</div>
+        <h3>Sesgos</h3>
+        <p class="risk-desc">Los modelos heredan prejuicios presentes en los datos de entrenamiento y los amplifican en sus salidas.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>Revisar outputs con personas diversas antes de publicar. Auditar regularmente a quién perjudica el sistema.</p>
+      </div>
+      <div class="risk-card fade-up delay-1">
+        <div class="risk-icon">!</div>
+        <h3>Privacidad</h3>
+        <p class="risk-desc">Datos personales pueden quedar capturados en prompts, fine-tunings o logs sin consentimiento explícito.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>No ingresar datos sensibles en herramientas de terceros. Anonimizar antes de procesar.</p>
+      </div>
+      <div class="risk-card fade-up delay-2">
+        <div class="risk-icon">!</div>
+        <h3>Copyright</h3>
+        <p class="risk-desc">Modelos generativos entrenan sobre obras protegidas; las salidas pueden infringir derechos de autor.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>Verificar licencias, citar fuentes, preferir modelos entrenados con corpus libres o licenciados.</p>
+      </div>
+      <div class="risk-card fade-up">
+        <div class="risk-icon">!</div>
+        <h3>Errores</h3>
+        <p class="risk-desc">Las IA pueden inventar datos, citas o referencias con plena confianza —el llamado fenómeno de alucinación—.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>Verificar todo dato factual con fuente primaria antes de publicar. No asumir, comprobar.</p>
+      </div>
+      <div class="risk-card fade-up delay-1">
+        <div class="risk-icon">!</div>
+        <h3>Dependencia</h3>
+        <p class="risk-desc">El uso sistemático puede atrofiar la escritura, la lectura crítica y la capacidad de juzgar sin asistencia.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>Alternar prácticas con y sin IA. Mantener ejercicio manual de redacción y edición propia.</p>
+      </div>
+      <div class="risk-card fade-up delay-2">
+        <div class="risk-icon">!</div>
+        <h3>Desinformación</h3>
+        <p class="risk-desc">La facilidad para generar contenido falso —imágenes, voces, videos— erosiona la confianza en lo que se ve.</p>
+        <p class="risk-rec"><strong>Recomendación</strong>Marcar el contenido generado, citar procesos y promover verificación en la audiencia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ ACCESSIBILITY ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 08 — Accesibilidad</span>
+      <span class="sl-num">08 / 09</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Accesibilidad, transcripciones y subtítulos</h2>
+      <p class="lead">La accesibilidad no es un extra: es la condición para que el mensaje llegue a todas las personas, en cualquier contexto.</p>
+    </div>
+    <div class="access-grid">
+      <div class="fade-up">
+        <p style="font-size:1.05rem;color:var(--text-emp);line-height:1.7;">
+          Adaptar el contenido a varios formatos equivalentes —texto, audio, imagen, video— sin perder la esencia del desafío comunicacional es el primer principio. No se trata de traducir medios, sino de preservar el sentido.
+        </p>
+      </div>
+      <div class="fade-up delay-1">
+        <div class="access-list">
+          <div class="access-item">
+            <h4>Formatos equivalentes</h4>
+            <p>Cada pieza debe poder consumirse en al menos dos formatos: audio con transcripción, video con subtítulos, imagen con descripción textual. La información no depende de un solo canal.</p>
+          </div>
+          <div class="access-item">
+            <h4>Describir matices</h4>
+            <p>Ritmo, pausas, tono, énfasis: los subtítulos y transcripciones deben conservar el ritmo del habla original, no solo su contenido literal. Los corchetes indican elementos no verbales.</p>
+          </div>
+          <div class="access-item">
+            <h4>Evitar la saturación textual</h4>
+            <p>Subtítulos demasiado densos cansan a la lectura. Frases cortas, saltos de línea limpios y velocidad de lectura controlada: entre 12 y 20 caracteres por segundo según el estándar.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ UNESCO ============ -->
+<section>
+  <div class="container">
+    <div class="section-label-row">
+      <span class="eyebrow">§ 09 — Principios UNESCO</span>
+      <span class="sl-num">09 / 09</span>
+    </div>
+    <div class="section-header fade-up">
+      <h2>Principios éticos UNESCO para la IA</h2>
+      <p class="lead">Cinco principios orientadores adoptados por la UNESCO en 2021. No son restricciones: son el marco que da legitimidad social al uso de la IA.</p>
+    </div>
+    <div class="unesco-list">
+      <div class="unesco-item fade-up">
+        <div class="unesco-num">01</div>
+        <div class="unesco-content">
+          <h4>Transparencia</h4>
+          <p>Las personas deben saber cuándo interactúan con una IA, qué datos se procesan y con qué propósito. La opacidad no es una opción comercial: es un deber informativo.</p>
+        </div>
+      </div>
+      <div class="unesco-item fade-up">
+        <div class="unesco-num">02</div>
+        <div class="unesco-content">
+          <h4>Equidad</h4>
+          <p>Los sistemas deben diseñarse para reducir —no amplificar— las desigualdades existentes. Esto incluye género, origen, edad, capacidad y lengua.</p>
+        </div>
+      </div>
+      <div class="unesco-item fade-up">
+        <div class="unesco-num">03</div>
+        <div class="unesco-content">
+          <h4>Protección de la privacidad</h4>
+          <p>Los datos personales son extensión de la persona. Su tratamiento requiere consentimiento, minimización y garantías efectivas frente a usos secundarios.</p>
+        </div>
+      </div>
+      <div class="unesco-item fade-up">
+        <div class="unesco-num">04</div>
+        <div class="unesco-content">
+          <h4>Sostenibilidad</h4>
+          <p>El entrenamiento y la inferencia consumen energía, agua y materiales. La huella ambiental de la IA debe formar parte de cualquier balance responsable.</p>
+        </div>
+      </div>
+      <div class="unesco-item fade-up">
+        <div class="unesco-num">05</div>
+        <div class="unesco-content">
+          <h4>Supervisión humana</h4>
+          <p>Una persona —no un modelo— debe responder por cada decisión relevante. La IA asiste, propone, acelera; la responsabilidad última siempre es humana.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ REFLECTION ============ -->
+<section class="reflection">
+  <div class="container-narrow">
+    <span class="eyebrow fade-up">Cierre · Reflexión</span>
+    <blockquote class="fade-up delay-1">
+      La IA no reemplaza la mirada humana: <span class="italic">la amplifica</span>. Usarla con criterio crítico, creativo y ético es lo que separa comunicación con propósito de ruido automatizado.
+    </blockquote>
+    <div class="signature fade-up delay-2">Fin del módulo · Semana 01</div>
+  </div>
+  <div class="watermark" style="bottom:-4vw;left:-2vw;">fin</div>
+</section>
+
+<!-- ============ FOOTER ============ -->
+<footer>
+  <div class="container">
+    <div class="footer-name">Leiya Durand Principe</div>
+    <div class="footer-meta">Fundamentos de IA y Big Data en la Comunicación · Semana 01</div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  // ===== Cursor =====
+  var dot = document.querySelector('.cursor-dot');
+  var ring = document.querySelector('.cursor-ring');
+  var mx = 0, my = 0, rx = 0, ry = 0;
+  var fine = window.matchMedia('(pointer:fine)').matches;
+  
+  if (fine) {
+    document.addEventListener('mousemove', function(e){
+      mx = e.clientX; my = e.clientY;
+      dot.classList.add('is-visible');
+      ring.classList.add('is-visible');
+      dot.style.transform = 'translate(' + (mx - 3) + 'px,' + (my - 3) + 'px)';
+    });
+    document.addEventListener('mouseleave', function(){
+      dot.classList.remove('is-visible');
+      ring.classList.remove('is-visible');
+    });
+    
+    function tick(){
+      rx += (mx - rx) * 0.15;
+      ry += (my - ry) * 0.15;
+      ring.style.transform = 'translate(' + (rx - 16) + 'px,' + (ry - 16) + 'px)';
+      requestAnimationFrame(tick);
+    }
+    tick();
+    
+    var hoverables = document.querySelectorAll('a, button, .app-item, .cat-card, .compare-card, .risk-card, .timeline-item, .metric');
+    hoverables.forEach(function(el){
+      el.addEventListener('mouseenter', function(){
+        ring.style.width = '60px';
+        ring.style.height = '60px';
+      });
+      el.addEventListener('mouseleave', function(){
+        ring.style.width = '32px';
+        ring.style.height = '32px';
+      });
+    });
+  }
+  
+  // ===== Hero line mask =====
+  var reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  
+  if (!reduced) {
+    window.addEventListener('load', function(){
+      setTimeout(function(){
+        var l1 = document.querySelector('[data-line1]');
+        var l2 = document.querySelector('[data-line2]');
+        if (l1) l1.style.transform = 'translateY(0)';
+        if (l2) l2.style.transform = 'translateY(0)';
+      }, 200);
+    });
+  } else {
+    document.querySelectorAll('.line').forEach(function(el){
+      el.style.transform = 'translateY(0)';
+    });
+  }
+  
+  // ===== Fade up =====
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(e){
+      if (e.isIntersecting) {
+        e.target.classList.add('is-in');
+        io.unobserve(e.target);
+      }
+    });
+  }, { threshold: 0.15, rootMargin: '0px 0px -60px 0px' });
+  
+  document.querySelectorAll('.fade-up').forEach(function(el){
+    io.observe(el);
+  });
+  
+  // Reduced motion fallback
+  if (reduced) {
+    document.querySelectorAll('.fade-up').forEach(function(el){
+      el.classList.add('is-in');
+    });
+    var noise = document.querySelector('.noise-overlay');
+    if (noise) noise.style.display = 'none';
+  }
+})();
+</script>
+
+</body>
+</html>
